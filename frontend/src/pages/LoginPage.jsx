@@ -21,7 +21,7 @@ export default function LoginPage() {
         const userData = {
           role: data.role,
           username: data.username || username, // Fallback la ce a scris in input
-          id: data.id || '0' // Un ID temporar dacă backend-ul nu îl trimite
+          id: data.id || username // Un ID temporar dacă backend-ul nu îl trimite
         };
 
         login(data.token, userData); 
@@ -55,6 +55,10 @@ export default function LoginPage() {
         <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
           Sign in
         </button>
+
+        <p className="text-sm text-center mt-4"> 
+          Nu ai cont? <a className="text-blue-600 hover:underline" href="/register">Înregistrează-te aici</a>
+        </p>
       </form>
     </div>
   );
