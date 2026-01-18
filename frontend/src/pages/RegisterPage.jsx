@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-import { log } from 'firebase/firestore/pipelines';
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
