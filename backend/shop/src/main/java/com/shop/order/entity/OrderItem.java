@@ -3,13 +3,16 @@ package com.shop.order.entity;
 import com.shop.catalog.entity.Product;
 import com.shop.order.entity.Order;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "order_items")
-@Data
+// Nu @Data: Order și OrderItem se referă reciproc, iar toString()/hashCode() ar intra în buclă infinită
+@Getter
+@Setter
 public class OrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

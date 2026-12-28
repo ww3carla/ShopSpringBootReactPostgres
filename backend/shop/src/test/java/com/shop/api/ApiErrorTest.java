@@ -11,6 +11,7 @@ import com.shop.catalog.service.ProductService;
 import com.shop.infrastructure.error.ConflictException;
 import com.shop.infrastructure.error.ResourceNotFoundException;
 import com.shop.order.controller.OrderController;
+import com.shop.order.dto.OrderResponse;
 import com.shop.order.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,6 +27,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.UserRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
@@ -153,6 +158,17 @@ class ApiErrorTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(containsString("Stoc insuficient")));
         mvc.perform(delete("/api/products/1").with(as("ADMIN"))).andExpect(status().isConflict());
+    }
+
+    @Test
+    void historyUsesTheLoggedInUser() throws Exception {
+        when(orderService.getOrders("ana")).thenReturn(
+                List.of(new OrderResponse(7L, Instant.EPOCH, BigDecimal.TEN, List.of())));
+
+        mvc.perform(get("/api/orders").param("username", "admin").with(as("CUSTOMER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7));
+        mvc.perform(get("/api/orders")).andExpect(status().isUnauthorized());
     }
 
     @Test

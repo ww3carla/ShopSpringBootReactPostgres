@@ -2,7 +2,8 @@ package com.shop.order.entity;
 
 import com.shop.auth.entity.User;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -11,14 +12,16 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
-@Data
+// Nu @Data: Order și OrderItem se referă reciproc, iar toString()/hashCode() ar intra în buclă infinită
+@Getter
+@Setter
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     // Cine a făcut comanda
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 

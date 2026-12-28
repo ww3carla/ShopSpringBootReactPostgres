@@ -24,6 +24,7 @@ public class CacheConfig {
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(config)
+                .transactionAware() // golește cache-ul abia după commit, altfel poate reține stocul vechi
                 .build();
     }
 }
