@@ -10,6 +10,7 @@ import AdminChatPage from './pages/AdminChatPage';
 import { CartProvider } from './contexts/CartContext'; // <--- Import
 import  CartPage  from './pages/CartPage';
 import RegisterPage from './pages/RegisterPage';
+import OrdersPage from './pages/OrdersPage';
 
 // Modificăm ProtectedPage să folosească Layout
 function ProtectedPage({ page, allowed = [] }) {
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/admin/products/edit/:id" element={<ProtectedPage page={<ProductFormPage />} allowed={['ADMIN']} />} />
             <Route path="/admin/messages" element={<ProtectedPage page={<AdminChatPage />} allowed={['ADMIN']} />} />
             <Route path="/cart" element={<ProtectedPage page={<CartPage />} />} />
+            <Route path="/orders" element={<ProtectedPage page={<OrdersPage />} />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </CartProvider>

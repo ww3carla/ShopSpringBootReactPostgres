@@ -38,6 +38,7 @@ export default function CartPage() {
       // Această linie șterge memoria cache pentru 'products' și obligă ProductsPage
       // să ceară din nou datele din baza de date (unde stocul e deja scăzut).
       await queryClient.invalidateQueries({ queryKey: ['products'] });
+      await queryClient.invalidateQueries({ queryKey: ['orders'] });
 
       alert('Comanda a fost plasată cu succes!');
       clearCart();
