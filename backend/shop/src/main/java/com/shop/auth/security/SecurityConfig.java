@@ -38,6 +38,9 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // 401 = nu știm cine ești; 403 rămâne pentru "ești logat, dar nu ai voie"
+                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
+                        JwtFilter.writeUnauthorized(response, "Autentificare necesară.")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**", "/actuator/**", "/webjars/**", "/error").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()

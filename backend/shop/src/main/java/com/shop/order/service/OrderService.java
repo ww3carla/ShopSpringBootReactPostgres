@@ -9,6 +9,8 @@ import com.shop.auth.entity.User;
 import com.shop.order.repository.OrderRepository;
 import com.shop.catalog.repository.ProductRepository;
 import com.shop.auth.repository.UserRepository;
+import com.shop.infrastructure.error.ConflictException;
+import com.shop.infrastructure.error.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -34,7 +36,7 @@ public class OrderService {
     public Order createOrder(OrderRequest request, String username) {
 
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilizatorul nu există."));
 
         Order order = new Order();
         order.setUser(user);
@@ -43,11 +45,11 @@ public class OrderService {
 
         for (OrderItemRequest itemRequest : request.items()) {
             Product product = productRepository.findById(itemRequest.productId())
-                    .orElseThrow(() -> new RuntimeException("Produs inexistent: " + itemRequest.productId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Produs inexistent: " + itemRequest.productId()));
 
             // Validare stoc
             if (product.getStock() < itemRequest.quantity()) {
-                throw new RuntimeException("Stoc insuficient pentru: " + product.getName());
+                throw new ConflictException("Stoc insuficient pentru: " + product.getName());
             }
 
             // Actualizare stoc

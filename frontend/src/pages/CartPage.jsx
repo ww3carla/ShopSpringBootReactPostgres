@@ -3,6 +3,7 @@ import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { getErrorMessage } from '../api/errors';
 // 👇 1. IMPORT OBLIGATORIU
 import { useQueryClient } from '@tanstack/react-query'; 
 
@@ -44,7 +45,7 @@ export default function CartPage() {
       
     } catch (err) {
       console.error(err);
-      alert('Eroare la plasarea comenzii. ' + (err.response?.data || ''));
+      alert(getErrorMessage(err, 'Eroare la plasarea comenzii.'));
     }
   };
 

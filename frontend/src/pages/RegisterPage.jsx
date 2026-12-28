@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { getErrorMessage } from '../api/errors';
 
 export default function RegisterPage() {
   const [username, setUsername] = useState('');
@@ -24,17 +25,7 @@ export default function RegisterPage() {
             login(data.token, userData);
             navigate('/');
         } catch (err) {
-            const status = err.response?.status;
-
-            if (status === 409 || status === 400) {
-                const msg = 
-                    err.response?.data?.message ||
-                    err.response?.data?.error ||
-                    'Email already exists';
-                alert(msg);
-            } else {
-                alert('Nu s-a putut înregistra utilizatorul. Incearca din nou.');
-            }
+            alert(getErrorMessage(err, 'Nu s-a putut înregistra utilizatorul. Încearcă din nou.'));
         }
     };
 
@@ -57,6 +48,8 @@ export default function RegisterPage() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
+          maxLength={72}
           required
         />
 

@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query'; // <--- 1. Import useQueryClient
 import api from '../api/axios';
+import { getErrorMessage } from '../api/errors';
 import { useCart } from '../contexts/CartContext';
 
 export default function ProductsPage() {
@@ -49,7 +50,7 @@ export default function ProductsPage() {
       queryClient.invalidateQueries({ queryKey: ['products'] });
       
     } catch (err) {
-      alert('Eroare la ștergerea produsului.');
+      alert(getErrorMessage(err, 'Eroare la ștergerea produsului.'));
     }
   }
 

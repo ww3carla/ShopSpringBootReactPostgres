@@ -3,6 +3,7 @@ package com.shop.order.controller;
 import com.shop.order.dto.OrderRequest;
 import com.shop.order.entity.Order;
 import com.shop.order.service.OrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,17 +21,11 @@ public class OrderController {
     private final OrderService orderService; // Injectăm Service-ul, NU Repository-urile
 
     @PostMapping
-    public ResponseEntity<?> createOrder(@RequestBody OrderRequest request,
+    public ResponseEntity<String> createOrder(@Valid @RequestBody OrderRequest request,
                                          @AuthenticationPrincipal UserDetails userDetails) {
-        try {
-            // Delegăm toată logica către service
-            Order order = orderService.createOrder(request, userDetails.getUsername());
+        // Delegăm toată logica către service; erorile ajung în GlobalExceptionHandler
+        Order order = orderService.createOrder(request, userDetails.getUsername());
 
-            return ResponseEntity.ok("Comanda a fost plasată cu succes! ID: " + order.getId());
-
-        } catch (RuntimeException e) {
-            // Prindem excepțiile de business (ex: stoc insuficient)
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok("Comanda a fost plasată cu succes! ID: " + order.getId());
     }
 }

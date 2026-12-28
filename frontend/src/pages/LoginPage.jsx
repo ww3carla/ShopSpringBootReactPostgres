@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { getErrorMessage } from '../api/errors';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -27,7 +28,7 @@ export default function LoginPage() {
         login(data.token, userData); 
         navigate('/');
       } catch (err) {
-        alert(err.response?.data || 'Login eșuat');
+        alert(getErrorMessage(err, 'Login eșuat. Încearcă din nou.'));
       }
     };
 
