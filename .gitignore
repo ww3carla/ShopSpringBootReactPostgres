@@ -22,6 +22,10 @@ backend/**/application-dev.yml
 backend/**/application-local.yml
 backend/**/application-secrets.yml
 
+# Variabile de mediu si chei
+backend/**/.env
+*.p12
+
 # --- FRONTEND (React / Vite / Node) ---
 frontend/node_modules/
 frontend/dist/
