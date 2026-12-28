@@ -23,8 +23,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -70,7 +72,7 @@ class OrderServiceIntegrationTest {
         for (int i = 0; i < productIdThenQuantity.length; i += 2) {
             items.add(new OrderItemRequest(productIdThenQuantity[i], (int) productIdThenQuantity[i + 1]));
         }
-        return new OrderRequest(items);
+        return new OrderRequest(items, null, null);
     }
 
     private int stock(long productId) {
@@ -148,6 +150,53 @@ class OrderServiceIntegrationTest {
         }
         assertThat(stock(LAPTOP)).isEqualTo(60);
         assertThat(stock(MOUSE)).isEqualTo(60);
+    }
+
+    @Test
+    void sameRequestSentTwiceAtOnceCreatesOneOrder() throws Exception {
+        // Stock 1: the repeated request must return the first order, not "insufficient stock".
+        jdbc.update("update products set stock = 1 where id = ?", LAPTOP);
+        OrderRequest request = new OrderRequest(order(LAPTOP, 1).items(), UUID.randomUUID(), null);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        List<Future<OrderResponse>> results = new ArrayList<>();
+        try {
+            new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+                jdbc.queryForList("select id from products where id = ? for update", LAPTOP);
+                for (int i = 0; i < 2; i++) {
+                    results.add(pool.submit(() -> orderService.createOrder(request, "customer")));
+                }
+                waitForBlockedSessions(2);
+            });
+            assertThat(results.get(0).get().id()).isEqualTo(results.get(1).get().id());
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(orderCount()).isEqualTo(1);
+        assertThat(stock(LAPTOP)).isZero();
+    }
+
+    @Test
+    void requestIdBelongsToOneUser() {
+        OrderRequest request = new OrderRequest(order(LAPTOP, 1).items(), UUID.randomUUID(), null);
+
+        OrderResponse first = orderService.createOrder(request, "customer");
+        OrderResponse second = orderService.createOrder(request, "admin");
+
+        assertThat(second.id()).isNotEqualTo(first.id());
+    }
+
+    @Test
+    void orderIsRejectedWhenThePriceChangedAfterConfirmation() {
+        List<OrderItemRequest> items = order(LAPTOP, 2).items();
+        jdbc.update("update products set price = 15 where id = ?", LAPTOP);
+
+        assertThatThrownBy(() -> orderService.createOrder(
+                new OrderRequest(items, null, new BigDecimal("21.00")), "customer"))
+                .isInstanceOf(ConflictException.class);
+        assertThat(stock(LAPTOP)).isEqualTo(100);
+
+        orderService.createOrder(new OrderRequest(items, null, new BigDecimal("30.0")), "customer");
+        assertThat(stock(LAPTOP)).isEqualTo(98);
     }
 
     @Test

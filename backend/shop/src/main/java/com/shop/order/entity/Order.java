@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "orders")
@@ -26,6 +27,9 @@ public class Order {
     private User user;
 
     private BigDecimal totalPrice;
+
+    // Identifică o încercare de checkout; unic per utilizator (vezi V7)
+    private UUID requestId;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 

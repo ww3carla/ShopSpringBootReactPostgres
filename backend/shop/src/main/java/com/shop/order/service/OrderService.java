@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -51,8 +52,18 @@ public class OrderService {
         Map<Long, Product> products = productRepository.findAllForUpdate(quantities.keySet()).stream()
                 .collect(Collectors.toMap(Product::getId, Function.identity()));
 
+        // Verificăm abia după blocare: o cerere identică trimisă simultan a așteptat mai sus,
+        // deci acum vede comanda salvată de prima.
+        if (request.requestId() != null) {
+            Optional<Order> existing = orderRepository.findByUserIdAndRequestId(user.getId(), request.requestId());
+            if (existing.isPresent()) {
+                return OrderResponse.from(existing.get());
+            }
+        }
+
         Order order = new Order();
         order.setUser(user);
+        order.setRequestId(request.requestId());
         BigDecimal totalPrice = BigDecimal.ZERO;
 
         for (Map.Entry<Long, Long> line : quantities.entrySet()) {
@@ -75,6 +86,11 @@ public class OrderService {
             order.getItems().add(item);
 
             totalPrice = totalPrice.add(product.getPrice().multiply(BigDecimal.valueOf(quantity)));
+        }
+
+        // Prețul vine mereu din baza de date; totalul din browser e doar comparat cu el
+        if (request.expectedTotal() != null && request.expectedTotal().compareTo(totalPrice) != 0) {
+            throw new ConflictException("Prețurile s-au schimbat. Verifică noul total și confirmă din nou.");
         }
 
         order.setTotalPrice(totalPrice);
