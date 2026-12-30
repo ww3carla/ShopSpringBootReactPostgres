@@ -28,9 +28,9 @@ public class AuthService {
     private final UserRepository userRepository;
 
     public JwtResponse login(LoginRequest dto) {
-        // 1. autentificare
+        // 1. autentificare (register salvează username-ul cu litere mici, deci căutăm la fel)
         Authentication auth = authManager.authenticate(
-                new UsernamePasswordAuthenticationToken(dto.username(), dto.password())
+                new UsernamePasswordAuthenticationToken(dto.username().trim().toLowerCase(), dto.password())
         );
 
         // 2. extragem UserDetails (conține și autoritățile)

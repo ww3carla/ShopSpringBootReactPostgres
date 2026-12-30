@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -36,8 +37,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
+                // Folosește regulile din corsConfigurer(). Fără linia asta, preflight-ul (OPTIONS, fără token)
+                // primește 401 și browserul blochează toate cererile autentificate.
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // 401 = nu știm cine ești; 403 rămâne pentru "ești logat, dar nu ai voie"
+                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) ->
+                        JwtFilter.writeUnauthorized(response, "Autentificare necesară.")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**", "/actuator/**", "/webjars/**", "/error").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()

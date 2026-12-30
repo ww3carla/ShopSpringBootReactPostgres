@@ -17,7 +17,9 @@ api.interceptors.response.use(
   res => res,
   err => {
     // Tratăm doar 401 pentru logout automat (token expirat/lipsă)
-    if (err.response?.status === 401) {
+    // Un login greșit este tot 401, dar acolo rămânem pe pagină ca să arătăm mesajul
+    const isAuthRequest = err.config?.url?.startsWith('/auth/');
+    if (err.response?.status === 401 && !isAuthRequest) {
       localStorage.clear();
       window.location = '/login';
     }

@@ -38,7 +38,7 @@ public class ProductController {
     public ResponseEntity<ProductDto> update(@PathVariable Long id,
                                              @Valid @RequestBody ProductDto dto) {
         if (!id.equals(dto.id())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID mismatch");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID-ul din adresă diferă de cel din produs.");
         }
         return ResponseEntity.ok(service.update(dto));
     }

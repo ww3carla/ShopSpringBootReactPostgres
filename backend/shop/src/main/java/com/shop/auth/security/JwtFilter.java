@@ -1,6 +1,7 @@
 package com.shop.auth.security;
 
-import io.jsonwebtoken.ExpiredJwtException; // <--- Import esențial
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -51,23 +53,24 @@ public class JwtFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-
-            // Continuăm lanțul de filtre DOAR dacă totul a fost ok
-            filterChain.doFilter(request, response);
-
         } catch (ExpiredJwtException e) {
-            // 3. CAPTURĂM EROAREA DE EXPIRARE
-            // Setăm status 401 manual și oprim execuția (nu mai apelăm filterChain)
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token expired\"}");
-
-        } catch (Exception e) {
-            // Alte erori (token malformat, semnătură invalidă etc.) -> 403 Forbidden
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Invalid token\"}");
+            writeUnauthorized(response, "Sesiunea a expirat. Autentifică-te din nou.");
+            return;
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+            // Token malformat, semnătură invalidă sau utilizator șters
+            writeUnauthorized(response, "Token invalid.");
+            return;
         }
+
+        // În afara blocului try: erorile din controllere nu sunt erori de token
+        filterChain.doFilter(request, response);
+    }
+
+    static void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"message\": \"" + message + "\"}");
     }
 
     @Override

@@ -1,5 +1,5 @@
 server:
-  port: ${PORT}
+  port: ${PORT:8080}
 
 spring:
   datasource:
@@ -21,11 +21,19 @@ spring:
 
   data:
     redis:
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT}
-      password: ${REDIS_PASSWORD}
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
       ssl:
-        enabled: ${REDIS_SSL}
+        enabled: ${REDIS_SSL:false}
+
+# Redis e opțional, deci oprirea lui nu înseamnă că aplicația e căzută
+management:
+  health:
+    redis:
+      enabled: false
 
 springdoc:
   api-docs:
@@ -39,13 +47,14 @@ springdoc:
 
 jwt:
   secret: ${JWT_SECRET}
-  expiration: ${JWT_EXPIRATION}
+  expiration: ${JWT_EXPIRATION:3600}
+
+app:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:}
 
 # Rolurile sunt constante ale aplicației, pot rămâne hardcodate
 roles:
   admin: ADMIN
   customer: CUSTOMER
-logging:
-  level:
-    org.springframework.security: DEBUG
-    org.springframework.web: DEBUG

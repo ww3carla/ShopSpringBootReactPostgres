@@ -3,9 +3,12 @@ package com.shop.catalog.service;
 import com.shop.catalog.dto.ProductDto;
 import com.shop.catalog.entity.Product;
 import com.shop.catalog.repository.ProductRepository;
+import com.shop.infrastructure.error.ConflictException;
+import com.shop.infrastructure.error.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,7 +24,7 @@ public class ProductService {
     @Cacheable(value = "products", key = "#id", unless = "#result == null")
     public ProductDto getById(Long id) {
         Product p = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Produsul nu există."));
         return toDto(p);
     }
 
@@ -37,7 +40,7 @@ public class ProductService {
     @CacheEvict(value = "products", allEntries = true)
     public ProductDto update(ProductDto dto) {
         Product p = repo.findById(dto.id())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Produsul nu există."));
         p.setName(dto.name());
         p.setPrice(dto.price());
         p.setStock(dto.stock());
@@ -51,13 +54,22 @@ public class ProductService {
         if (!repo.existsById(id)) {
             return false;               // nu exista
         }
-        repo.deleteById(id);
+        try {
+            repo.deleteById(id);
+        } catch (DataIntegrityViolationException ex) {
+            // order_items has a foreign key to products
+            throw new ConflictException("Produsul apare în comenzi și nu poate fi șters.");
+        }
         return true;                    // a şters
     }
 
     @CacheEvict(value = "products", allEntries = true)
     public void deleteAll() {
-        repo.deleteAll();
+        try {
+            repo.deleteAll();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException("Unele produse apar în comenzi și nu pot fi șterse.");
+        }
     }
 
     @CacheEvict(value = "products", allEntries = true)

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import api from '../api/axios';
+import { getErrorMessage } from '../api/errors';
 
 export default function ProductFormPage() {
   const { id } = useParams();
@@ -36,7 +37,7 @@ export default function ProductFormPage() {
         else await api.post('/products', dto);
         navigate(from); // folosim from pentru redirecționare
     } catch (err) {
-        alert('Eroare la salvarea produsului.');
+        alert(getErrorMessage(err, 'Eroare la salvarea produsului.'));
     }    
     
   };
@@ -66,12 +67,12 @@ export default function ProductFormPage() {
             <div>
                 <label className="block text-sm font-medium text-gray-700">Preț (RON)</label>
                 <input className="mt-1 w-full border border-gray-300 rounded px-3 py-2" 
-                       type="number" step="0.01" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} required />
+                       type="number" step="0.01" min="0.01" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} required />
             </div>
             <div>
                 <label className="block text-sm font-medium text-gray-700">Stoc</label>
                 <input className="mt-1 w-full border border-gray-300 rounded px-3 py-2" 
-                       type="number" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })} required />
+                       type="number" min="0" step="1" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })} required />
             </div>
         </div>
 
