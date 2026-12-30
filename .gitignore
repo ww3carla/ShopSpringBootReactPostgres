@@ -23,6 +23,7 @@ backend/**/application-local.yml
 backend/**/application-secrets.yml
 
 # Variabile de mediu si chei
+/.env
 backend/**/.env
 *.p12
 
